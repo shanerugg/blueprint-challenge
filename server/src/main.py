@@ -3,18 +3,60 @@ from pydantic import BaseModel
 from typing import List, Dict
 from uuid import uuid4
 from time import time
+import psycopg2
+from psycopg2.extras import RealDictCursor
 
 app = FastAPI()
 
 LOGS: List[Dict] = []
+database_url = "postgresql://appuser:apppass@localhost:5432/securelog"
 
-def addLog(ip, data):
-    LOGS.append({
-        "id": str(uuid4()),
-        "timestamp": int(time()),
-        "ip": ip,
-        "data": data,
-    })
+
+def getConnection():
+    return psycopg2.connect(database_url)
+
+def init_db():
+    with getConnection() as conn, conn.cursor() as cur:
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS logs (
+                id UUID PRIMARY KEY,
+                timestamp BIGINT NOT NULL,
+                ip TEXT NOT NULL,
+                data TEXT NOT NULL
+            );
+        """)
+        conn.commit()
+
+
+@app.on_event("startup")
+def on_startup():
+    init_db()
+
+def addLog(ip: str, data: str):
+    with getConnection() as conn, conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO logs (id, timestamp, ip, data) VALUES (%s, %s, %s, %s);",
+            (str(uuid4()), int(time()), ip, data),
+        )
+        conn.commit()
+
+# def addLog(ip, data):
+#     LOGS.append({
+#         "id": str(uuid4()),
+#         "timestamp": int(time()),
+#         "ip": ip,
+#         "data": data,
+#     })
+
+def fetchLogs(size, offset) -> List[Dict]:
+    with getConnection() as conn, conn.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute(
+            "SELECT id, timestamp, ip, data FROM logs ORDER BY timestamp ASC LIMIT %s OFFSET %s;",
+            (size, offset),
+        )
+        rows = cur.fetchall()
+        # RealDictCursor returns dicts already
+        return rows
 
 class EncryptRequest(BaseModel):
     key: str
@@ -59,5 +101,5 @@ async def decrypt(request_body: DecryptRequest, request: Request):
     return {"data": decrypted}
 
 @app.get("/api/v1/logs")
-async def getLogs(size: int = Query(10,ge=1,le=100), offset: int = Query(0,ge=0)):
-    return LOGS[offset:offset+size]
+async def getLogs(size: int = Query(10, ge=1, le=100), offset: int = Query(0, ge=0)):
+    return fetchLogs(size=size, offset=offset)
