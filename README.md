@@ -34,10 +34,12 @@ And that's it! You can now interface with the API by making calls with the follo
 <--------------->
 
 POST generate-keys (http://127.0.0.1:8000/api/v1/generate-keys)
+
 Body:
 {
 
 }
+
 Response:
 {
 "public_key": "string" <-- Your public key
