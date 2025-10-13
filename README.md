@@ -40,11 +40,13 @@ Body:
 {
 
 }
+
 (Leave body empty)
 
 Response:
 
 {
+
 "public_key": "string" <-- Your public key
 
 "private_key": "string" <-- Your private key
@@ -58,6 +60,7 @@ POST encrypt (http://127.0.0.1:8000/api/v1/encrypt)
 Body:
 
 {
+
 "key": "string" <-- THIS SHOULD BE YOUR PUBLIC KEY INCLUDING THE NEWLINE CHARACTERS!!!!
 
 "data": "string" <-- The message you want to encode
@@ -66,6 +69,7 @@ Body:
 
 Response:
 {
+
 "data": "string" <-- Your encoded string
 
 }
@@ -73,26 +77,37 @@ Response:
 <--------------->
 
 POST decrypt (http://127.0.0.1:8000/api/v1/decrypt)
+
 {
+
 "key": "string" <-- THIS SHOULD BE YOUR PRIVATE KEY INCLUDING THE NEWLINE CHARACTERS!!!!
+
 "data": "string" <-- The encrypted message generated from the encrypt post call.
+
 }
 
 Response:
+
 {
+
 "data": "string"
+
 }
 
 <--------------->
 
 GET logs (http://127.0.0.1:8000/api/v1/logs)
+
 At the end of the link add:
-?size=(#1-100)&offset=(#0-100)
+
+- ?size=(#1-100)&offset=(#0-100)
 
 So an example link will look like
+
 http://127.0.0.1:8000/api/v1/logs?size=10&offset=2
 
 size = The amount of logs that will be displayed from one GET call
+
 offset = The amount of logs that will be skipped in the display (1 skips the earliest call, 2 the 2 earliest, etc)
 
 <--------------->
