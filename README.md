@@ -1,43 +1,87 @@
 Hello!
 
 I just want to say that this week was incredibly busy for me, so I apologize for submitting the challenge in this
-half-finished state. Regardless, I will tell you how to run and test out the API calls that I have setup with
-very very basic encryption (just flipping the string).
+purely backend state. Regardless, I have set up working key generation and proper RSA encryption and decryption,
+as well as database logging using a postgre database (inside docker), and thus the API part of this developer
+challenge is mostly finished. Here's how to use it:
 
-First, you must enter the python virtual environment using the following command in the terminal (cmd, not powershell)
-.venv\Scripts\activate.bat
+The first thing you need to do is create & start a postgres database inside of docker.
+Make sure you have the desktop app installed and open.
 
-Next, we must navigate to the main python file (cd server/src)
+- Open cmd (as admin) and navigate to this project folder.
+- Run: docker compose up -d
+- This should make a new container called blueprint-challenge.
+- Start the container up by clicking the play button next to it in the desktop app.
 
-And finally, in order to start local hosting using the uvicorn package, we use the following command:
-uvicorn main:app --reload
+Next, we will install the packages. If you would like to create a virtual environment to house the packages, to do so:
+Open your IDE and navigate to the terminal.
 
-If all goes well, the website should now be locally hosted.
-We now are able to make three API calls:
+- py -3 -m venv (name) <-- usually I just make it venv for name
+- To enter the venv: venv\Scripts\activate.bat
 
-POST encrypt (with the following body)
+To install the required packages:
+
+- pip install -r requirements.txt
+
+Finally, we start up our API with the following:
+
+- uvicorn main:app --reload
+
+And that's it! You can now interface with the API by making calls with the following syntax.
+
+- I recommend using postman or some other software, it makes it much easier.
+
+<--------------->
+
+POST generate-keys (http://127.0.0.1:8000/api/v1/generate-keys)
+Body:
 {
-"key": "string"
-"data": "string"
+
 }
+Response:
+{
+"public_key": "string" <-- Your public key
+"private_key": "string" <-- Your private key
+}
+(Leave body empty)
+
+<--------------->
+
+POST encrypt (http://127.0.0.1:8000/api/v1/encrypt)
+{
+"key": "string" <-- THIS SHOULD BE YOUR PUBLIC KEY INCLUDING THE NEWLINE CHARACTERS!!!!
+"data": "string" <-- The message you want to encode
+}
+Response:
+{
+"data": "string" <-- Your encoded string
+}
+
+<--------------->
+
+POST decrypt (http://127.0.0.1:8000/api/v1/decrypt)
+{
+"key": "string" <-- THIS SHOULD BE YOUR PRIVATE KEY INCLUDING THE NEWLINE CHARACTERS!!!!
+"data": "string" <-- The encrypted message generated from the encrypt post call.
+}
+
 Response:
 {
 "data": "string"
 }
 
-POST decrypt (with the following body)
-{
-"key": "string"
-"data": "string"
-}
+<--------------->
 
-Response:
-{
-"data": "string"
-}
+GET logs (http://127.0.0.1:8000/api/v1/logs)
+At the end of the link add:
+?size=(#1-100)&offset=(#0-100)
 
-GET logs (with the following query parameters)
-(link)/api/v1/logs?size=10&offset=0
---^ --^ - size (int): Must be 1-100, default 10. Displays that number of logs when the get request is made - offset (int): Specifies how many logs are skipped from the beginning, default 0.
+So an example link will look like
+http://127.0.0.1:8000/api/v1/logs?size=10&offset=2
 
-And that's all I had time for. Thank you!!!
+size = The amount of logs that will be displayed from one GET call
+offset = The amount of logs that will be skipped in the display (1 skips the earliest call, 2 the 2 earliest, etc)
+
+<--------------->
+
+Thank you!! :D
