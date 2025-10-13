@@ -36,27 +36,38 @@ And that's it! You can now interface with the API by making calls with the follo
 POST generate-keys (http://127.0.0.1:8000/api/v1/generate-keys)
 
 Body:
+
 {
 
-}
-
-Response:
-{
-"public_key": "string" <-- Your public key
-"private_key": "string" <-- Your private key
 }
 (Leave body empty)
 
+Response:
+
+{
+"public_key": "string" <-- Your public key
+
+"private_key": "string" <-- Your private key
+
+}
+
 <--------------->
 
-POST encrypt (http://127.0.0.1:8000/api/v1/encrypt)\n
+POST encrypt (http://127.0.0.1:8000/api/v1/encrypt)
+
+Body:
+
 {
 "key": "string" <-- THIS SHOULD BE YOUR PUBLIC KEY INCLUDING THE NEWLINE CHARACTERS!!!!
+
 "data": "string" <-- The message you want to encode
+
 }
+
 Response:
 {
 "data": "string" <-- Your encoded string
+
 }
 
 <--------------->
