@@ -49,7 +49,7 @@ Response:
 
 <--------------->
 
-POST encrypt (http://127.0.0.1:8000/api/v1/encrypt)
+POST encrypt (http://127.0.0.1:8000/api/v1/encrypt)\n
 {
 "key": "string" <-- THIS SHOULD BE YOUR PUBLIC KEY INCLUDING THE NEWLINE CHARACTERS!!!!
 "data": "string" <-- The message you want to encode
